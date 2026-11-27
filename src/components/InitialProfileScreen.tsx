@@ -57,17 +57,19 @@ const InitialProfileScreen: React.FC<InitialProfileScreenProps> = ({
   const [heightIn, setHeightIn] = useState("");
   const [weightLb, setWeightLb] = useState("");
 
-  const ageRef = useRef<TextInput>(null);
-  const heightRef = useRef<TextInput>(null);
-  const heightFtRef = useRef<TextInput>(null);
-  const heightInRef = useRef<TextInput>(null);
-  const weightRef = useRef<TextInput>(null);
+  type TextInputRef = React.ComponentRef<typeof TextInput>;
+
+  const ageRef = useRef<TextInputRef>(null);
+  const heightRef = useRef<TextInputRef>(null);
+  const heightFtRef = useRef<TextInputRef>(null);
+  const heightInRef = useRef<TextInputRef>(null);
+  const weightRef = useRef<TextInputRef>(null);
 
   const { reloadLocalProfile } = useProfile();
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const activeField = useRef<string | null>(null);
-  let scrollTimeout: any = null;
+  const scrollTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fieldY = useRef<Record<string, number>>({});
 
   const { width, height } = useWindowDimensions();
@@ -102,17 +104,6 @@ const InitialProfileScreen: React.FC<InitialProfileScreenProps> = ({
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!useImperial) return;
-
-    const cm = Number(form.height);
-    if (Number.isFinite(cm) && cm > 0) {
-      const { ft, inches } = cmToFtIn(cm);
-      setHeightFt(String(ft));
-      setHeightIn(String(inches));
-    }
-  }, [useImperial, form.height]);
 
   const handleChange = useCallback(
     (field: keyof InitialProfileForm, value: string) => {
@@ -169,9 +160,11 @@ const InitialProfileScreen: React.FC<InitialProfileScreenProps> = ({
   const focusField = (key: string) => {
     activeField.current = key;
 
-    if (scrollTimeout) clearTimeout(scrollTimeout);
+    if (scrollTimeout.current !== null) {
+      clearTimeout(scrollTimeout.current);
+    }
 
-    scrollTimeout = setTimeout(() => {
+    scrollTimeout.current = setTimeout(() => {
       const y = fieldY.current[key];
 
       if (y == null) return;
@@ -438,8 +431,23 @@ const InitialProfileScreen: React.FC<InitialProfileScreenProps> = ({
                     onValueChange={(value) => {
                       setUseImperial(value);
 
-                      if (value && form.weight) {
-                        setWeightLb(kgToLb(Number(form.weight)).toFixed(0));
+                      if (value) {
+                        // Convert height from centimeters to feet and inches
+                        const cm = Number(form.height);
+
+                        if (Number.isFinite(cm) && cm > 0) {
+                          const { ft, inches } = cmToFtIn(cm);
+                          setHeightFt(String(ft));
+                          setHeightIn(String(inches));
+                        } else {
+                          setHeightFt("");
+                          setHeightIn("");
+                        }
+
+                        // Convert weight from kilograms to pounds
+                        if (form.weight) {
+                          setWeightLb(kgToLb(Number(form.weight)).toFixed(0));
+                        }
                       }
 
                       if (!value && weightLb) {

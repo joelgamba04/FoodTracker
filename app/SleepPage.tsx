@@ -2,11 +2,10 @@
 
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Image,
   ImageBackground,
-  InteractionManager,
   Platform,
   Pressable,
   ScrollView,
@@ -169,7 +168,7 @@ const SleepPage = () => {
 
   const waitForInteractions = () =>
     new Promise<void>((resolve) => {
-      InteractionManager.runAfterInteractions(() => {
+      requestIdleCallback(() => {
         resolve();
       });
     });
@@ -407,10 +406,10 @@ const SleepPage = () => {
             <View style={styles.centerCard}>
               <Text style={styles.title}>No sleep data found</Text>
               <Text style={styles.infoText}>
-                We couldn't find any sleep data for the past 7 days. Make sure
-                your device is tracking sleep and that you've granted permission
-                to a smart watch or health app to write sleep data to Health
-                Connect.
+                We couldn&apos;t find any sleep data for the past 7 days. Make
+                sure your device is tracking sleep and that you&apos;ve granted
+                permission to a smart watch or health app to write sleep data to
+                Health Connect.
               </Text>
 
               <Text style={styles.infoText}>

@@ -13,7 +13,9 @@ type InputWithUnitProps = TextInputProps & {
   unit: string;
 };
 
-export const InputWithUnit = forwardRef<TextInput, InputWithUnitProps>(
+type TextInputRef = React.ComponentRef<typeof TextInput>;
+
+export const InputWithUnit = forwardRef<TextInputRef, InputWithUnitProps>(
   ({ unit, style, ...inputProps }, ref) => {
     return (
       <View style={styles.inputUnitWrap}>

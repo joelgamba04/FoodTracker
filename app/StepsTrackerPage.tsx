@@ -2,11 +2,10 @@
 
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Image,
   ImageBackground,
-  InteractionManager,
   Platform,
   Pressable,
   ScrollView,
@@ -145,7 +144,7 @@ const StepsTrackerPage = () => {
 
   const waitForInteractions = () =>
     new Promise<void>((resolve) => {
-      InteractionManager.runAfterInteractions(() => {
+      requestIdleCallback(() => {
         resolve();
       });
     });
@@ -428,7 +427,7 @@ const StepsTrackerPage = () => {
                     <Text
                       style={[styles.cardTitle, { fontSize: rf(18, 14, 20) }]}
                     >
-                      Today's Steps
+                      Today&apos;s Steps
                     </Text>
 
                     <Text
@@ -443,7 +442,7 @@ const StepsTrackerPage = () => {
 
                     <View style={styles.statusPill}>
                       <Text style={styles.statusText}>
-                        🏆 You're {percent}% of the way there!
+                        🏆 You&apos;re {percent}% of the way there!
                       </Text>
                     </View>
                   </View>

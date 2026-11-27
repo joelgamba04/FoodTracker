@@ -148,6 +148,19 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
     }
   }, []);
 
+  const reloadLocalProfile = useCallback(async () => {
+    const cached = await loadJSON<UserProfile>(USER_PROFILE_KEY);
+
+    setProfile(
+      cached ?? {
+        age: "",
+        sex: "Male",
+        height: "",
+        weight: "",
+      },
+    );
+  }, []);
+
   // 3) NEW: Refresh from backend GET /user/profile and cache it
   const refreshProfile = useCallback(async () => {
     try {
@@ -167,23 +180,19 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({
         console.warn("ProfileProvider: failed to cache server profile", e);
       }
     } catch (e) {
-      // Don’t hard-crash; rely on cached profile if available
       console.warn("ProfileProvider: refreshProfile failed", e);
-      reloadLocalProfile(); // fallback to cached profile if API call fails
-    }
-  }, []);
 
-  const reloadLocalProfile = async () => {
-    const cached = await loadJSON<UserProfile>(USER_PROFILE_KEY);
-    setProfile(
-      cached ?? {
-        age: "",
-        sex: "Male",
-        height: "",
-        weight: "",
-      },
-    );
-  };
+      // Fallback to cached profile if API call fails
+      try {
+        await reloadLocalProfile();
+      } catch (cacheError) {
+        console.warn(
+          "ProfileProvider: failed to reload cached profile",
+          cacheError,
+        );
+      }
+    }
+  }, [reloadLocalProfile]);
 
   const saveProfileToServer = useCallback(
     async (nextProfile: UserProfile) => {

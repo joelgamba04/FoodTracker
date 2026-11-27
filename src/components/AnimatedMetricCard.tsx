@@ -1,6 +1,5 @@
 import { COLORS } from "@/theme/color";
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
@@ -34,17 +33,21 @@ export const AnimatedMetricCard = ({
   }));
 
   const handlePressIn = () => {
-    press.value = withTiming(0.98, {
-      duration: 90,
-      easing: Easing.out(Easing.cubic),
-    });
+    press.set(
+      withTiming(0.98, {
+        duration: 90,
+        easing: Easing.out(Easing.cubic),
+      }),
+    );
   };
 
   const handlePressOut = () => {
-    press.value = withTiming(1, {
-      duration: 140,
-      easing: Easing.out(Easing.cubic),
-    });
+    press.set(
+      withTiming(1, {
+        duration: 140,
+        easing: Easing.out(Easing.cubic),
+      }),
+    );
   };
 
   const Wrapper: any = onPress ? Pressable : View;

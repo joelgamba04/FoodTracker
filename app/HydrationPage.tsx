@@ -3,7 +3,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import Feather from "@expo/vector-icons/Feather";
 import { router } from "expo-router";
-import React, { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Image,
   ImageBackground,
@@ -235,7 +235,7 @@ export const HydrationPage = () => {
                       { fontSize: isSmallPhone ? 18 : 20 },
                     ]}
                   >
-                    Today's Progress
+                    Today&apos;s Progress
                   </Text>
 
                   <Text
@@ -375,7 +375,7 @@ export const HydrationPage = () => {
               )}
 
               <View style={styles.logHeader}>
-                <Text style={styles.sectionTitle}>Today's Log</Text>
+                <Text style={styles.sectionTitle}>Today&apos;s Log</Text>
               </View>
 
               <View style={styles.logCard}>

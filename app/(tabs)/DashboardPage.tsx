@@ -1,7 +1,7 @@
 // app/(tabs)/DashboardPage.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Image,
   ImageBackground,
@@ -473,7 +473,7 @@ export const DashboardPage = () => {
                 },
               ]}
             >
-              Let's make today a healthy one.
+              Let&apos;s make today a healthy one.
             </Text>
           </View>
 
@@ -820,7 +820,7 @@ const styles = StyleSheet.create({
   },
 
   heroImages: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
 
   foodImageLeft: {

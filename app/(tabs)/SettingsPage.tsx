@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { NutrientKey, useProfile } from "@/context/ProfileContext";
 import { isApiError } from "@/lib/apiClient";
 import { COLORS } from "@/theme/color";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   Alert,
   ImageBackground,
@@ -175,6 +175,7 @@ export const SettingsPage = () => {
   const insets = useSafeAreaInsets();
 
   const [form, setForm] = useState(profile);
+  const [previousProfile, setPreviousProfile] = useState(profile);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [privacyVisible, setPrivacyVisible] = useState(false);
@@ -187,9 +188,10 @@ export const SettingsPage = () => {
   const safeRdi =
     rdi ?? ({} as Record<string, { amount?: number | string; unit?: string }>);
 
-  useEffect(() => {
+  if (profile !== previousProfile) {
+    setPreviousProfile(profile);
     setForm(profile);
-  }, [profile]);
+  }
 
   const handleProfileChange = useCallback(
     (field: ProfileField, value: string) => {

@@ -1,7 +1,7 @@
 // src/components/StickyTabBar.tsx
 import { COLORS } from "@/theme/color";
-import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { useRouter } from "expo-router";
+import { Tabs } from "expo-router";
+import type { ComponentProps } from "react";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   LayoutChangeEvent,
@@ -21,6 +21,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type ItemLayout = { x: number; width: number };
 
+type StickyTabBarProps = Parameters<
+  NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
+>[0];
+
 const BAR_H = 66;
 const CENTER_SIZE = 58;
 const PAD = 8;
@@ -28,9 +32,9 @@ const PAD = 8;
 export const StickyTabBar = ({
   state,
   descriptors,
-  navigation,
-}: BottomTabBarProps) => {
-  const router = useRouter();
+  emitter,
+  navigateToTab,
+}: StickyTabBarProps) => {
   const insets = useSafeAreaInsets();
   // Build visible routes first (same rule as render)
   const visibleRoutes = useMemo(() => {
@@ -90,25 +94,36 @@ export const StickyTabBar = ({
       const right = Math.max(prev.x + prev.width, next.x + next.width);
       const bridgeWidth = right - left;
 
-      pillX.value = withTiming(left, {
-        duration: 160,
-        easing: Easing.out(Easing.cubic),
-      });
-      pillW.value = withTiming(bridgeWidth, {
-        duration: 160,
-        easing: Easing.out(Easing.cubic),
-      });
-
-      pillX.value = withSequence(
-        withTiming(left, { duration: 1 }),
-        withTiming(next.x, { duration: 220, easing: Easing.out(Easing.cubic) }),
-      );
-      pillW.value = withSequence(
-        withTiming(bridgeWidth, { duration: 1 }),
-        withTiming(next.width, {
-          duration: 220,
+      pillX.set(
+        withTiming(left, {
+          duration: 160,
           easing: Easing.out(Easing.cubic),
         }),
+      );
+      pillW.set(
+        withTiming(bridgeWidth, {
+          duration: 160,
+          easing: Easing.out(Easing.cubic),
+        }),
+      );
+
+      pillX.set(
+        withSequence(
+          withTiming(left, { duration: 1 }),
+          withTiming(next.x, {
+            duration: 220,
+            easing: Easing.out(Easing.cubic),
+          }),
+        ),
+      );
+      pillW.set(
+        withSequence(
+          withTiming(bridgeWidth, { duration: 1 }),
+          withTiming(next.width, {
+            duration: 220,
+            easing: Easing.out(Easing.cubic),
+          }),
+        ),
       );
     },
     [pillW, pillX],
@@ -139,13 +154,14 @@ export const StickyTabBar = ({
           const isFocused = vIndex === activeVisibleIndex;
 
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: "tabPress",
               target: route.key,
               canPreventDefault: true,
             });
+
             if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
+              navigateToTab(route.key);
             }
           };
 
