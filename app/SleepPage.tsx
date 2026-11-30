@@ -5,7 +5,6 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Image,
-  ImageBackground,
   Platform,
   Pressable,
   ScrollView,
@@ -18,6 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import ProgressRing from "@/components/ProgressRing";
 import SleepChart from "@/components/SleepChart";
+import ImageBackground from "@/components/ui/ImageBackground";
 import { useHealth } from "@/hooks/useHealth";
 import { SleepDay } from "@/models/sleepModel";
 import {
@@ -260,7 +260,6 @@ const SleepPage = () => {
     <ImageBackground
       source={require("../assets/images/foodlogbg.png")}
       style={styles.bg}
-      resizeMode="cover"
     >
       <SafeAreaView style={styles.screen}>
         <View style={[styles.topBar, { maxWidth: contentMaxWidth }]}>

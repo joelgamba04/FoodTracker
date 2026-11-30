@@ -3,10 +3,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { router } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Image,
-  ImageBackground,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -28,6 +27,8 @@ import { mapFoodDetailToFoodItem } from "@/mappers/foodMapper";
 import { FoodItem } from "@/models/models";
 import { searchFoods } from "@/services/foodSearchService";
 import { COLORS } from "@/theme/color";
+
+import ImageBackground from "@/components/ui/ImageBackground";
 
 const isDevMode = __DEV__;
 
@@ -337,7 +338,6 @@ export const AddFoodPage = () => {
     <ImageBackground
       source={require("../../assets/images/foodlogbg.png")}
       style={styles.bg}
-      resizeMode="cover"
     >
       <SafeAreaView style={[styles.screen, { paddingBottom: insets.bottom }]}>
         <KeyboardAvoidingView

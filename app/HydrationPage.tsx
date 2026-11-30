@@ -6,7 +6,6 @@ import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
   Image,
-  ImageBackground,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -23,6 +22,7 @@ import {
 } from "react-native-safe-area-context";
 
 import ProgressRing from "@/components/ProgressRing";
+import ImageBackground from "@/components/ui/ImageBackground";
 import { useHydration } from "@/context/hydrationContext";
 import { useProfile } from "@/context/ProfileContext";
 import { COLORS } from "@/theme/color";
@@ -123,7 +123,6 @@ export const HydrationPage = () => {
     <ImageBackground
       source={require("../assets/images/foodlogbg.png")}
       style={styles.bg}
-      resizeMode="cover"
     >
       <SafeAreaView
         style={[styles.screen, { paddingBottom: insets.bottom }]}

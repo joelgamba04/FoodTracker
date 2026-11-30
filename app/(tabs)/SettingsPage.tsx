@@ -3,6 +3,8 @@
 import AppHeader from "@/components/AppHeader";
 import GuestModeDataNoticeCard from "@/components/GuestModeNoticeCard";
 import PrivacyPolicyModal from "@/components/PrivacyPolicyModal";
+import ImageBackground from "@/components/ui/ImageBackground";
+
 import { AUTHENTICATED_AUTH_MODE } from "@/constants/authModeConstants";
 import { useAuth } from "@/context/AuthContext";
 import { NutrientKey, useProfile } from "@/context/ProfileContext";
@@ -11,7 +13,6 @@ import { COLORS } from "@/theme/color";
 import React, { useCallback, useMemo, useState } from "react";
 import {
   Alert,
-  ImageBackground,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -360,7 +361,6 @@ export const SettingsPage = () => {
     <ImageBackground
       source={require("../../assets/images/foodlogbg.png")}
       style={styles.bg}
-      resizeMode="cover"
     >
       <SafeAreaView
         style={{

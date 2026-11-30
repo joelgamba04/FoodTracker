@@ -3,6 +3,8 @@ import InfoPopupModal, {
   type InfoPopupItem,
 } from "@/components/InfoPopupModal";
 import PrivacyPolicyModal from "@/components/PrivacyPolicyModal";
+import ImageBackground from "@/components/ui/ImageBackground";
+
 import { PRIVACY_POLICY_ACCEPTED_KEY } from "@/constants/storageKeys";
 import { useAuth } from "@/context/AuthContext";
 import { isApiError } from "@/lib/apiClient";
@@ -13,7 +15,6 @@ import React, { useMemo, useRef, useState } from "react";
 import {
   Dimensions,
   Image,
-  ImageBackground,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -181,8 +182,7 @@ export const LoginScreen = () => {
     <ImageBackground
       source={require("../../assets/images/login_bg.png")}
       style={styles.bg}
-      imageStyle={styles.bgImage}
-      resizeMode="stretch"
+      contentFit="fill"
     >
       <SafeAreaView style={styles.safe}>
         <KeyboardAvoidingView

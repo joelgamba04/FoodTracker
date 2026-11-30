@@ -4,7 +4,6 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
   Image,
-  ImageBackground,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -33,6 +32,7 @@ import ProgressRing from "@/components/ProgressRing";
 import SleepChart from "@/components/SleepChart";
 import SmallMetricCard from "@/components/SmallMetricCard";
 import StepsChart from "@/components/StepsChart";
+import ImageBackground from "@/components/ui/ImageBackground";
 
 const USE_SAMPLE_DATA = __DEV__;
 
@@ -415,8 +415,7 @@ export const DashboardPage = () => {
     <ImageBackground
       source={require("../../assets/images/login_bg.png")}
       style={styles.bg}
-      imageStyle={styles.bgImage}
-      resizeMode="stretch"
+      contentFit="fill"
     >
       <SafeAreaView style={styles.screen}>
         <ScrollView

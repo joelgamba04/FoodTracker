@@ -5,7 +5,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
-  ImageBackground,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -32,6 +31,8 @@ import {
   lbToKg,
 } from "@/utils/imperialMetricHelper";
 import { InputWithUnit } from "./ui/inputWithUnit";
+
+import ImageBackground from "@/components/ui/ImageBackground";
 
 // UI-only fields shown in the screenshot
 type InitialProfileForm = UserProfile & {
@@ -181,8 +182,7 @@ const InitialProfileScreen: React.FC<InitialProfileScreenProps> = ({
       <ImageBackground
         source={require("../../assets/images/login_bg.png")}
         style={styles.bg}
-        imageStyle={styles.bgImage}
-        resizeMode="stretch"
+        contentFit="fill"
       >
         <SafeAreaView style={[styles.screen, styles.center]}>
           <ActivityIndicator size="large" color={COLORS.primary} />
@@ -195,8 +195,7 @@ const InitialProfileScreen: React.FC<InitialProfileScreenProps> = ({
     <ImageBackground
       source={require("../../assets/images/login_bg.png")}
       style={styles.bg}
-      imageStyle={styles.bgImage}
-      resizeMode="stretch"
+      contentFit="fill"
     >
       <SafeAreaView style={styles.safe}>
         <KeyboardAvoidingView

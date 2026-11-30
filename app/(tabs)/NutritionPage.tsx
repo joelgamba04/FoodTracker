@@ -1,13 +1,7 @@
 // app/(tabs)/NutritionPage.tsx
 
-import React, { useMemo } from "react";
-import {
-  ImageBackground,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { useMemo } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -15,6 +9,7 @@ import {
 
 import AppHeader from "@/components/AppHeader";
 import NutrientCard from "@/components/NutrientCard";
+import ImageBackground from "@/components/ui/ImageBackground";
 
 import { useFoodLog } from "@/context/FoodLogContext";
 import { useHydration } from "@/context/hydrationContext";
@@ -84,7 +79,6 @@ export const NutritionPage = () => {
       <ImageBackground
         source={require("../../assets/images/foodlogbg.png")}
         style={styles.bg}
-        resizeMode="cover"
       >
         <SafeAreaView
           style={[
@@ -123,7 +117,6 @@ export const NutritionPage = () => {
     <ImageBackground
       source={require("../../assets/images/foodlogbg.png")}
       style={styles.bg}
-      resizeMode="cover"
     >
       <SafeAreaView
         style={{

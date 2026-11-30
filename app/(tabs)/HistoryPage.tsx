@@ -1,15 +1,16 @@
 // app/(tabs)/HistoryPage.tsx
 import AppHeader from "@/components/AppHeader";
 import { LoggedItem } from "@/components/LoggedItem";
+import ImageBackground from "@/components/ui/ImageBackground";
+
 import { useFoodLog } from "@/context/FoodLogContext";
 import { calculateNutrition, NutritionTotals } from "@/hooks/useNutrition";
 import { FoodLogEntry } from "@/models/models";
 import { COLORS } from "@/theme/color";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  ImageBackground,
   SectionList,
   StyleSheet,
   Text,
@@ -164,7 +165,6 @@ export const HistoryPage = () => {
       <ImageBackground
         source={require("../../assets/images/foodlogbg.png")}
         style={styles.bg}
-        resizeMode="cover"
       >
         <SafeAreaView style={styles.center}>
           <ActivityIndicator />
@@ -179,7 +179,6 @@ export const HistoryPage = () => {
       <ImageBackground
         source={require("../../assets/images/foodlogbg.png")}
         style={styles.bg}
-        resizeMode="cover"
       >
         <SafeAreaView style={styles.center}>
           <Text style={styles.h1}>No history yet</Text>
@@ -192,7 +191,6 @@ export const HistoryPage = () => {
     <ImageBackground
       source={require("../../assets/images/foodlogbg.png")}
       style={styles.bg}
-      resizeMode="cover"
     >
       <SafeAreaView
         style={{

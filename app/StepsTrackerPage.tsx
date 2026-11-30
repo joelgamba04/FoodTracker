@@ -5,7 +5,6 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   Image,
-  ImageBackground,
   Platform,
   Pressable,
   ScrollView,
@@ -29,6 +28,7 @@ import { ensureStepsAccess } from "@/services/health/stepsService";
 
 import ProgressRing from "@/components/ProgressRing";
 import StepsChart from "@/components/StepsChart";
+import ImageBackground from "@/components/ui/ImageBackground";
 
 import { COLORS } from "@/theme/color";
 
@@ -245,7 +245,6 @@ const StepsTrackerPage = () => {
     <ImageBackground
       source={require("../assets/images/foodlogbg.png")}
       style={styles.bg}
-      resizeMode="cover"
     >
       <SafeAreaView style={styles.screen}>
         <View style={styles.topBar}>
