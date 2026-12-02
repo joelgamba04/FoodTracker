@@ -9,13 +9,11 @@ import { PRIVACY_POLICY_ACCEPTED_KEY } from "@/constants/storageKeys";
 import { useAuth } from "@/context/AuthContext";
 import { isApiError } from "@/lib/apiClient";
 import { signInWithGoogle } from "@/services/auth/googleAuth";
-import { loginWithGoogle } from "@/services/authService";
 import { COLORS } from "@/theme/color";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useMemo, useRef, useState } from "react";
 import {
-  Alert,
   Dimensions,
   Image,
   Keyboard,
@@ -71,7 +69,7 @@ const GUEST_INFO_ITEMS: InfoPopupItem[] = [
 ];
 
 export const LoginScreen = () => {
-  const { login, loginAsGuest } = useAuth();
+  const { login, loginAsGuest, loginWithGoogle } = useAuth();
   const insets = useSafeAreaInsets();
 
   const emailRef = useRef<TextInput>(null);
@@ -182,6 +180,17 @@ export const LoginScreen = () => {
   };
 
   const handleGoogleLogin = async () => {
+    // Prevent multiple simultaneous login attempts
+    if (loading) return;
+
+    // Ensure the user has accepted the privacy policy before proceeding
+    if (!privacyAccepted) {
+      setErr("Please accept the Privacy Policy before continuing.");
+      return;
+    }
+
+    setLoading(true);
+    setErr(null);
     try {
       const result = await signInWithGoogle();
 
@@ -193,28 +202,24 @@ export const LoginScreen = () => {
       const idToken = result.idToken;
 
       if (!idToken) {
-        Alert.alert(
-          "Google Sign-In",
-          "Google login succeeded, but no ID token was returned.",
-        );
-        return;
+        throw new Error("Google ID token was not returned.");
       }
 
-      // Do not log or display the actual ID token.
-      Alert.alert(
-        "Google Sign-In Successful",
-        "Google ID token received successfully.",
-      );
-
       const BEResult = await loginWithGoogle(idToken);
-      console.log("Backend login with Google result:", BEResult);
-    } catch (error) {
-      console.error("Google Sign-In error:", error);
-
-      Alert.alert(
-        "Google Sign-In Failed",
-        "Unable to complete Google authentication.",
+      console.log(
+        "login.handleGoogleLogin: Backend login with Google result:",
+        BEResult,
       );
+    } catch (error) {
+      console.error("login.handleGoogleLogin: Google Sign-In error:", error);
+
+      setErr(
+        error instanceof Error
+          ? error.message
+          : "Unable to complete Google authentication.",
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -332,10 +337,14 @@ export const LoginScreen = () => {
                 <View style={{ marginTop: 12 }}>
                   <TouchableOpacity
                     onPress={handleGoogleLogin}
-                    style={styles.googleBtn}
+                    disabled={loading}
+                    style={[
+                      styles.googleBtn,
+                      loading && styles.primaryBtnDisabled,
+                    ]}
                   >
                     <Text style={styles.googleBtnText}>
-                      Sign in with Google
+                      {loading ? "Signing in..." : "Sign in with Google"}
                     </Text>
                   </TouchableOpacity>
                 </View>

@@ -9,6 +9,7 @@ import { AUTH_MODE_KEY } from "@/constants/storageKeys";
 import { AuthContextValue, AuthState } from "@/models/authModel";
 import { setAuthFatalHandler } from "@/services/authFatalService";
 import {
+  loginWithGoogle as doGoogleLogin,
   login as doLogin,
   logout as doLogout,
   getStoredUser,
@@ -105,6 +106,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     });
   };
 
+  const loginWithGoogle = async (googleIdToken: string) => {
+    const user = await doGoogleLogin(googleIdToken);
+
+    setAuthState({
+      mode: AUTHENTICATED_AUTH_MODE,
+      user,
+    });
+  };
+
   const logout = async () => {
     if (authState.mode != GUEST_AUTH_MODE) {
       await doLogout();
@@ -134,6 +144,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       user: authState.user,
       isAuthLoading,
       login,
+      loginWithGoogle,
       logout,
       authMode: authState.mode,
       loginAsGuest,

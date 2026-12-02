@@ -16,12 +16,14 @@ export interface AuthState {
   user: User | null;
 }
 
-export type User = { user_id: number; email: string };
+export type User = { email: string };
 
 export type AuthContextValue = {
+  user: User | null;
   authMode: AuthModeType;
   isAuthLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (googleIdToken: string) => Promise<void>;
   logout: () => Promise<void>;
   loginAsGuest: () => Promise<void>;
 };
