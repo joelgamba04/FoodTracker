@@ -8,11 +8,14 @@ import ImageBackground from "@/components/ui/ImageBackground";
 import { PRIVACY_POLICY_ACCEPTED_KEY } from "@/constants/storageKeys";
 import { useAuth } from "@/context/AuthContext";
 import { isApiError } from "@/lib/apiClient";
+import { signInWithGoogle } from "@/services/auth/googleAuth";
+import { loginWithGoogle } from "@/services/authService";
 import { COLORS } from "@/theme/color";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useMemo, useRef, useState } from "react";
 import {
+  Alert,
   Dimensions,
   Image,
   Keyboard,
@@ -178,6 +181,43 @@ export const LoginScreen = () => {
     await AsyncStorage.setItem(PRIVACY_POLICY_ACCEPTED_KEY, String(next));
   };
 
+  const handleGoogleLogin = async () => {
+    try {
+      const result = await signInWithGoogle();
+
+      if (!result) {
+        return;
+      }
+
+      // console.log("Google Sign-In result:", result);
+      const idToken = result.idToken;
+
+      if (!idToken) {
+        Alert.alert(
+          "Google Sign-In",
+          "Google login succeeded, but no ID token was returned.",
+        );
+        return;
+      }
+
+      // Do not log or display the actual ID token.
+      Alert.alert(
+        "Google Sign-In Successful",
+        "Google ID token received successfully.",
+      );
+
+      const BEResult = await loginWithGoogle(idToken);
+      console.log("Backend login with Google result:", BEResult);
+    } catch (error) {
+      console.error("Google Sign-In error:", error);
+
+      Alert.alert(
+        "Google Sign-In Failed",
+        "Unable to complete Google authentication.",
+      );
+    }
+  };
+
   return (
     <ImageBackground
       source={require("../../assets/images/login_bg.png")}
@@ -287,6 +327,18 @@ export const LoginScreen = () => {
                   </TouchableOpacity>
                 </View>
               </View> */}
+
+                {/* GOOGLE SIGN-IN */}
+                <View style={{ marginTop: 12 }}>
+                  <TouchableOpacity
+                    onPress={handleGoogleLogin}
+                    style={styles.googleBtn}
+                  >
+                    <Text style={styles.googleBtnText}>
+                      Sign in with Google
+                    </Text>
+                  </TouchableOpacity>
+                </View>
 
                 {/* PRIVACY POLICY & SUBMIT */}
                 <View style={styles.privacyRow}>
@@ -509,6 +561,20 @@ const styles = StyleSheet.create({
 
   passwordRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   passwordInput: { flex: 1 },
+
+  googleBtn: {
+    marginTop: 6,
+    borderRadius: 16,
+    paddingVertical: 14,
+    backgroundColor: COLORS.googleBtnBg,
+    alignItems: "center",
+  },
+  googleBtnText: {
+    color: COLORS.textInverse,
+    fontWeight: "900",
+    fontSize: 14,
+    letterSpacing: 0.3,
+  },
 
   showBtn: {
     height: 44,

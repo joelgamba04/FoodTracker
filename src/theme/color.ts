@@ -99,4 +99,9 @@ export const COLORS = {
   stepsRing: "#FF2D55",
   sleepRing: "#1D3EAE",
   dashboardRing: "#2DBE45",
+
+  /* =========================
+   * Miscellaneous
+   * ========================= */
+  googleBtnBg: "#4285F4",
 };
