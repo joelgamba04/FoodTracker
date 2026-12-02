@@ -7,6 +7,8 @@ import {
   REFRESH_TOKEN_KEY,
 } from "@/constants/storageKeys";
 import { api } from "@/lib/apiClient";
+import { saveDeviceId } from "@/services/auth/deviceInfo";
+import { clearTokens, saveTokens } from "@/services/tokenService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getDeviceInfo } from "./auth/deviceInfo";
 
@@ -14,9 +16,10 @@ type LoginResponse = {
   success: boolean;
   message: string;
   data: {
-    user: { user_id: number; email: string };
+    device_id: string;
     accessToken: string;
     refreshToken: string;
+    user: { email: string };
   };
 };
 
@@ -48,9 +51,9 @@ export const login = async (email: string, password: string) => {
     throw new Error("Login succeeded but user data is missing.");
   }
 
+  await saveTokens(accessToken, refreshToken);
+
   await AsyncStorage.multiSet([
-    [ACCESS_TOKEN_KEY, accessToken],
-    [REFRESH_TOKEN_KEY, refreshToken],
     [AUTH_USER_KEY, JSON.stringify(user)],
     [AUTH_MODE_KEY, AUTHENTICATED_AUTH_MODE],
   ]);
@@ -76,24 +79,30 @@ export const loginWithGoogle = async (googleIdToken: string) => {
     throw new Error(result?.message || "Google login failed");
   }
 
-  const accessToken = result.data?.accessToken;
+  const { accessToken, refreshToken, user, device_id } = result.data ?? {};
+
   if (!accessToken) {
     throw new Error("Google login succeeded but access token is missing.");
   }
 
-  const refreshToken = result.data?.refreshToken;
   if (!refreshToken) {
     throw new Error("Google login succeeded but refresh token is missing.");
   }
 
-  const user = result.data?.user;
   if (!user) {
     throw new Error("Google login succeeded but user data is missing.");
   }
 
+  // Persist the device ID returned by the backend for future login requests.
+  if (device_id) {
+    await saveDeviceId(device_id);
+  }
+
+  // Store sensitive credentials securely.
+  await saveTokens(accessToken, refreshToken);
+
+  // Store nonsensitive authentication state separately.
   await AsyncStorage.multiSet([
-    [ACCESS_TOKEN_KEY, accessToken],
-    [REFRESH_TOKEN_KEY, refreshToken],
     [AUTH_USER_KEY, JSON.stringify(user)],
     [AUTH_MODE_KEY, AUTHENTICATED_AUTH_MODE],
   ]);
@@ -111,14 +120,17 @@ export const logout = async () => {
     await api("/auth/logout", {
       method: "POST",
     });
-  } catch {
-    // ignore errors — logout should still proceed locally
+  } catch (error) {
+    console.error("Logout API failed:", error);
   } finally {
-    await AsyncStorage.multiRemove([
-      ACCESS_TOKEN_KEY,
-      REFRESH_TOKEN_KEY,
-      AUTH_USER_KEY,
-      AUTH_MODE_KEY,
+    await Promise.allSettled([
+      clearTokens(),
+      AsyncStorage.multiRemove([
+        AUTH_USER_KEY,
+        AUTH_MODE_KEY,
+        ACCESS_TOKEN_KEY,
+        REFRESH_TOKEN_KEY,
+      ]),
     ]);
   }
 };

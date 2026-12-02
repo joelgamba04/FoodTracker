@@ -1,11 +1,9 @@
+//src/services/tokenService.ts
+
 import { API_ROUTE_BASE_URL } from "@/constants/apiRouteBaseURL";
-import {
-  ACCESS_TOKEN_KEY,
-  AUTH_USER_KEY,
-  REFRESH_TOKEN_KEY,
-} from "@/constants/storageKeys";
+import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from "@/constants/storageKeys";
 import { authFatal } from "@/services/authFatalService";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 
 const BASE_URL = API_ROUTE_BASE_URL;
 
@@ -13,6 +11,7 @@ export const refreshAccessToken = async (): Promise<string> => {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) {
     authFatal("missing_refresh_token");
+    throw new Error("Refresh token is missing.");
   }
 
   const res = await fetch(`${BASE_URL}/auth/refresh`, {
@@ -29,13 +28,17 @@ export const refreshAccessToken = async (): Promise<string> => {
   }
 
   if (!res.ok || !response?.success || !response?.data?.accessToken) {
-    authFatal("refresh_failed"); // logout signal
+    authFatal("refresh_failed");
+    throw new Error("Unable to refresh the access token.");
   }
 
-  await AsyncStorage.setItem(ACCESS_TOKEN_KEY, response.data.accessToken);
+  await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, response.data.accessToken);
 
   if (response.data.refreshToken) {
-    await AsyncStorage.setItem(REFRESH_TOKEN_KEY, response.data.refreshToken);
+    await SecureStore.setItemAsync(
+      REFRESH_TOKEN_KEY,
+      response.data.refreshToken,
+    );
   }
 
   return response.data.accessToken;
@@ -43,49 +46,52 @@ export const refreshAccessToken = async (): Promise<string> => {
 
 export const getAccessToken = async (): Promise<string | null> => {
   try {
-    const token = await AsyncStorage.getItem(ACCESS_TOKEN_KEY);
-    if (!token) {
-      authFatal("missing_access_token");
-    }
-    return token;
+    return await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
   } catch {
     authFatal("storage_error");
+    throw new Error("Failed to read access token.");
   }
-  return null;
 };
 
 export const getRefreshToken = async (): Promise<string | null> => {
   try {
-    const token = await AsyncStorage.getItem(REFRESH_TOKEN_KEY);
-    if (!token) {
-      authFatal("missing_refresh_token");
-    }
-    return token;
+    return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
   } catch {
     authFatal("storage_error");
+    throw new Error("Failed to read refresh token.");
   }
-  return null;
 };
 
 export const clearTokens = async (): Promise<void> => {
   try {
-    await AsyncStorage.removeItem(ACCESS_TOKEN_KEY);
+    await Promise.all([
+      SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY),
+      SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY),
+    ]);
   } catch {
     authFatal("storage_error");
-    console.error("Failed to clear access token");
+    console.error("Failed to clear access and or refresh token");
   }
+};
 
+export const saveTokens = async (
+  accessToken: string,
+  refreshToken: string,
+): Promise<void> => {
   try {
-    await AsyncStorage.removeItem(REFRESH_TOKEN_KEY);
-  } catch {
-    authFatal("storage_error");
-    console.error("Failed to clear refresh token");
-  }
+    await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken);
 
-  try {
-    await AsyncStorage.removeItem(AUTH_USER_KEY);
-  } catch {
-    authFatal("storage_error");
-    console.error("Failed to clear auth user");
+    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken);
+  } catch (error) {
+    // Prevent using a partially saved session.
+    console.error(
+      "tokenService.saveTokens(): Failed to save tokens, clearing any saved tokens.",
+      error,
+    );
+    await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY).catch(() => {});
+
+    await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY).catch(() => {});
+
+    throw error;
   }
 };
