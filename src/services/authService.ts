@@ -11,6 +11,7 @@ import { saveDeviceId } from "@/services/auth/deviceInfo";
 import { clearTokens, saveTokens } from "@/services/tokenService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getDeviceInfo } from "./auth/deviceInfo";
+import { getAccessToken } from "./tokenService";
 
 type LoginResponse = {
   success: boolean;
@@ -117,20 +118,29 @@ export const getStoredUser = async () => {
 
 export const logout = async () => {
   try {
-    await api("/auth/logout", {
-      method: "POST",
-    });
+    const accessToken = await getAccessToken();
+
+    if (accessToken) {
+      await api("/auth/logout", {
+        method: "POST",
+        auth: false,
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+    }
   } catch (error) {
+    // Backend logout is best-effort.
+    // Local logout must still proceed.
     console.error("Logout API failed:", error);
   } finally {
-    await Promise.allSettled([
-      clearTokens(),
-      AsyncStorage.multiRemove([
-        AUTH_USER_KEY,
-        AUTH_MODE_KEY,
-        ACCESS_TOKEN_KEY,
-        REFRESH_TOKEN_KEY,
-      ]),
+    await clearTokens();
+
+    await AsyncStorage.multiRemove([
+      AUTH_USER_KEY,
+      AUTH_MODE_KEY,
+      ACCESS_TOKEN_KEY,
+      REFRESH_TOKEN_KEY,
     ]);
   }
 };

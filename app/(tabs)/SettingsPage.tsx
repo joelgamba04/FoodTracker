@@ -4,6 +4,7 @@ import AppHeader from "@/components/AppHeader";
 import GuestModeDataNoticeCard from "@/components/GuestModeNoticeCard";
 import PrivacyPolicyModal from "@/components/PrivacyPolicyModal";
 import ImageBackground from "@/components/ui/ImageBackground";
+import { useRouter } from "expo-router";
 
 import { AUTHENTICATED_AUTH_MODE } from "@/constants/authModeConstants";
 import { useAuth } from "@/context/AuthContext";
@@ -173,6 +174,7 @@ export const SettingsPage = () => {
   const { profile, rdi, isGuest, updateProfile, saveProfileToServer } =
     useProfile();
   const { logout, authMode } = useAuth();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
 
   const [form, setForm] = useState(profile);
@@ -341,8 +343,35 @@ export const SettingsPage = () => {
 
   const handleLogout = () => {
     Alert.alert("Log out", "Are you sure you want to log out?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Log out", style: "destructive", onPress: logout },
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+      {
+        text: "Log out",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await logout();
+
+            console.log(
+              "[SETTINGS] Logout successful. Navigating to Initial Profile.",
+            );
+
+            router.replace({
+              pathname: "/onboarding/InitialProfileRouteScreen",
+              params: { force: "1" },
+            });
+          } catch (error) {
+            console.error("[SETTINGS] Logout failed:", error);
+
+            Alert.alert(
+              "Logout failed",
+              "Unable to complete logout. Please try again.",
+            );
+          }
+        },
+      },
     ]);
   };
 

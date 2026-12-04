@@ -4,6 +4,11 @@ import InfoPopupModal, {
 } from "@/components/InfoPopupModal";
 import PrivacyPolicyModal from "@/components/PrivacyPolicyModal";
 import ImageBackground from "@/components/ui/ImageBackground";
+import {
+  AUTHENTICATED_AUTH_MODE,
+  GUEST_AUTH_MODE,
+} from "@/constants/authModeConstants";
+import { useRouter } from "expo-router";
 
 import { PRIVACY_POLICY_ACCEPTED_KEY } from "@/constants/storageKeys";
 import { useAuth } from "@/context/AuthContext";
@@ -12,7 +17,7 @@ import { signInWithGoogle } from "@/services/auth/googleAuth";
 import { COLORS } from "@/theme/color";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Dimensions,
   Image,
@@ -69,7 +74,10 @@ const GUEST_INFO_ITEMS: InfoPopupItem[] = [
 ];
 
 export const LoginScreen = () => {
-  const { login, loginAsGuest, loginWithGoogle } = useAuth();
+  const { login, loginAsGuest, loginWithGoogle, authMode, isAuthLoading } =
+    useAuth();
+
+  const router = useRouter();
   const insets = useSafeAreaInsets();
 
   const emailRef = useRef<TextInput>(null);
@@ -206,10 +214,10 @@ export const LoginScreen = () => {
       }
 
       const BEResult = await loginWithGoogle(idToken);
-      console.log(
-        "login.handleGoogleLogin: Backend login with Google result:",
-        BEResult,
-      );
+      // console.log(
+      //   "login.handleGoogleLogin: Backend login with Google result:",
+      //   BEResult,
+      // );
     } catch (error) {
       console.error("login.handleGoogleLogin: Google Sign-In error:", error);
 
@@ -222,6 +230,19 @@ export const LoginScreen = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (isAuthLoading) return;
+
+    const hasAppAccess =
+      authMode === AUTHENTICATED_AUTH_MODE || authMode === GUEST_AUTH_MODE;
+
+    if (hasAppAccess) {
+      console.log("[LOGIN] Authenticated, navigating to Dashboard");
+
+      router.replace("/(tabs)/DashboardPage");
+    }
+  }, [authMode, isAuthLoading, router]);
 
   return (
     <ImageBackground

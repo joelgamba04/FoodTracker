@@ -5,7 +5,12 @@ import {
   GUEST_AUTH_MODE,
   SIGNED_OUT_AUTH_MODE,
 } from "@/constants/authModeConstants";
-import { AUTH_MODE_KEY } from "@/constants/storageKeys";
+import {
+  ACCESS_TOKEN_KEY,
+  AUTH_MODE_KEY,
+  AUTH_USER_KEY,
+  REFRESH_TOKEN_KEY,
+} from "@/constants/storageKeys";
 import { AuthContextValue, AuthState } from "@/models/authModel";
 import { setAuthFatalHandler } from "@/services/authFatalService";
 import {
@@ -14,7 +19,12 @@ import {
   logout as doLogout,
   getStoredUser,
 } from "@/services/authService";
-import { clearTokens } from "@/services/tokenService";
+import {
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+} from "@/services/tokenService";
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, {
   createContext,
@@ -26,6 +36,28 @@ import React, {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+const AUTH_STORAGE_KEYS = [
+  AUTH_USER_KEY,
+  AUTH_MODE_KEY,
+  ACCESS_TOKEN_KEY, // Legacy AsyncStorage cleanup
+  REFRESH_TOKEN_KEY, // Legacy AsyncStorage cleanup
+];
+
+// Remove only authentication-related storage.
+// Attempt both cleanups even if one fails.
+const clearLocalAuth = async (): Promise<void> => {
+  const results = await Promise.allSettled([
+    clearTokens(),
+    AsyncStorage.multiRemove(AUTH_STORAGE_KEYS),
+  ]);
+
+  const failure = results.find((result) => result.status === "rejected");
+
+  if (failure?.status === "rejected") {
+    throw failure.reason;
+  }
+};
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [authState, setAuthState] = useState<AuthState>({
@@ -33,76 +65,119 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     user: null,
   });
 
-  // Track auth mode changes for debugging
-  useEffect(() => {
-    // console.log("Auth mode changed:", authState.mode);
-  }, [authState.mode]);
-
-  useEffect(() => {
-    // console.log("AuthContext initializing, checking stored user...");
-    (async () => {
-      try {
-        const mode =
-          (await AsyncStorage.getItem(AUTH_MODE_KEY)) || SIGNED_OUT_AUTH_MODE;
-        // console.log("AuthContext found stored auth mode:", mode);
-        if (mode === GUEST_AUTH_MODE) {
-          setAuthState({
-            mode: GUEST_AUTH_MODE,
-            user: null,
-          });
-          return;
-        }
-
-        const stored = await getStoredUser();
-        // console.log(
-        // "AuthContext found stored user:",
-        // stored,
-        // "authState.mode:",
-        // authState.mode,
-        // );
-        if (stored && mode === AUTHENTICATED_AUTH_MODE) {
-          setAuthState({
-            mode: AUTHENTICATED_AUTH_MODE,
-            user: stored,
-          });
-        }
-      } finally {
-        setIsAuthLoading(false);
-      }
-    })();
-  }, []);
-
+  // Register the global authentication failure handler.
   useEffect(() => {
     let handling = false;
+    let active = true;
 
     setAuthFatalHandler(async (reason) => {
-      if (handling) return;
-      handling = true;
+      if (!active || handling) return;
 
+      handling = true;
       console.error("AUTH FATAL:", reason);
 
-      // clear tokens + any auth state
-      await clearTokens();
+      try {
+        await clearLocalAuth();
+      } catch (error) {
+        console.error("Failed to clear authentication storage:", error);
+      } finally {
+        if (active) {
+          setAuthState({
+            mode: SIGNED_OUT_AUTH_MODE,
+            user: null,
+          });
+        }
 
-      // update context state
-      setAuthState({
-        mode: SIGNED_OUT_AUTH_MODE,
-        user: null,
-      });
+        handling = false;
+      }
     });
 
     return () => {
-      setAuthFatalHandler(async () => {});
+      active = false;
+      setAuthFatalHandler(() => {});
+    };
+  }, []);
+
+  // Restore the previous authentication state.
+  useEffect(() => {
+    let active = true;
+
+    const restoreSession = async () => {
+      console.log("[AUTH] Starting session restoration");
+
+      try {
+        const mode = await AsyncStorage.getItem(AUTH_MODE_KEY);
+
+        console.log("[AUTH] Stored mode:", mode);
+
+        if (mode === GUEST_AUTH_MODE) {
+          console.log("[AUTH] Restoring guest session");
+
+          if (active) {
+            setAuthState({
+              mode: GUEST_AUTH_MODE,
+              user: null,
+            });
+          }
+          return;
+        }
+
+        if (mode !== AUTHENTICATED_AUTH_MODE) {
+          console.log("[AUTH] No authenticated session");
+          return;
+        }
+
+        const [storedUser, accessToken, refreshToken] = await Promise.all([
+          getStoredUser(),
+          getAccessToken(),
+          getRefreshToken(),
+        ]);
+
+        console.log("[AUTH] Session status:", {
+          hasUser: Boolean(storedUser),
+          hasAccessToken: Boolean(accessToken),
+          hasRefreshToken: Boolean(refreshToken),
+        });
+
+        if (!storedUser || !accessToken || !refreshToken) {
+          console.log("[AUTH] Clearing incomplete session");
+          await clearLocalAuth();
+          return;
+        }
+
+        if (active) {
+          console.log("[AUTH] Restoring authenticated user");
+
+          setAuthState({
+            mode: AUTHENTICATED_AUTH_MODE,
+            user: storedUser,
+          });
+        }
+      } catch (error) {
+        console.error("[AUTH] Session restoration failed:", error);
+      } finally {
+        console.log("[AUTH] Session restoration finished");
+
+        if (active) {
+          setIsAuthLoading(false);
+        }
+      }
+    };
+
+    void restoreSession();
+
+    return () => {
+      active = false;
     };
   }, []);
 
   const login = async (email: string, password: string) => {
     // console.log("AuthContext, Attempting login for email:", email);
-    const u = await doLogin(email, password);
+    const user = await doLogin(email, password);
 
     setAuthState({
       mode: AUTHENTICATED_AUTH_MODE,
-      user: u,
+      user,
     });
   };
 
@@ -116,20 +191,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = async () => {
-    if (authState.mode != GUEST_AUTH_MODE) {
-      await doLogout();
+    try {
+      if (authState.mode === AUTHENTICATED_AUTH_MODE) {
+        await doLogout();
+      }
+    } finally {
+      try {
+        await clearLocalAuth();
+      } finally {
+        setAuthState({
+          mode: SIGNED_OUT_AUTH_MODE,
+          user: null,
+        });
+      }
     }
-
-    await clearTokens();
-    await AsyncStorage.clear();
-    setAuthState({
-      mode: SIGNED_OUT_AUTH_MODE,
-      user: null,
-    });
   };
 
   const loginAsGuest = async () => {
-    await clearTokens();
+    await clearLocalAuth();
 
     await AsyncStorage.setItem(AUTH_MODE_KEY, GUEST_AUTH_MODE);
 
@@ -139,14 +218,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     });
   };
 
-  const value = useMemo(
+  const value = useMemo<AuthContextValue>(
     () => ({
       user: authState.user,
+      authMode: authState.mode,
       isAuthLoading,
       login,
       loginWithGoogle,
       logout,
-      authMode: authState.mode,
       loginAsGuest,
     }),
     [authState, isAuthLoading],
@@ -156,7 +235,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 };
 
 export const useAuth = () => {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
-  return ctx;
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used within AuthProvider");
+  }
+
+  return context;
 };
