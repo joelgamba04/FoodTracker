@@ -105,8 +105,8 @@ const RootLayout = () => {
   return (
     <SafeAreaProvider>
       <AppErrorBoundary>
-        <ProfileProvider>
-          <AuthProvider>
+        <AuthProvider>
+          <ProfileProvider>
             <FoodLogProvider>
               <HydrationProvider>
                 <ThemeProvider
@@ -116,8 +116,8 @@ const RootLayout = () => {
                 </ThemeProvider>
               </HydrationProvider>
             </FoodLogProvider>
-          </AuthProvider>
-        </ProfileProvider>
+          </ProfileProvider>
+        </AuthProvider>
       </AppErrorBoundary>
     </SafeAreaProvider>
   );
