@@ -25,11 +25,15 @@ type LoginResponse = {
 };
 
 export const login = async (email: string, password: string) => {
+  const deviceInfo = await getDeviceInfo();
+
   const result = await api<LoginResponse>("/auth/login", {
     method: "POST",
     auth: false,
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, device: deviceInfo }),
   });
+
+  // console.log("Backend response for login:", result);
 
   // 1) Must be success
   if (!result?.success) {
@@ -74,7 +78,7 @@ export const loginWithGoogle = async (googleIdToken: string) => {
     body: JSON.stringify({ id_token: googleIdToken, device: deviceInfo }),
   });
 
-  console.log("Backend response for Google login:", result);
+  // console.log("Backend response for Google login:", result);
 
   if (!result?.success) {
     throw new Error(result?.message || "Google login failed");

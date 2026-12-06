@@ -120,6 +120,18 @@ export const LoginScreen = () => {
       console.error("Login failed:", e);
 
       if (isApiError(e)) {
+        console.log("[EMAIL LOGIN] Request failed:", {
+          kind: e.kind,
+          status: e.status,
+          message: e.message,
+          backendMessage:
+            typeof e.body === "object" &&
+            e.body !== null &&
+            typeof e.body.message === "string"
+              ? e.body.message
+              : undefined,
+        });
+
         switch (e.kind) {
           case "NETWORK":
             setErr(
@@ -150,6 +162,7 @@ export const LoginScreen = () => {
             break;
         }
       } else {
+        console.warn("[EMAIL LOGIN] Unexpected login error");
         setErr("Login failed. Please try again.");
       }
     } finally {
@@ -299,60 +312,59 @@ export const LoginScreen = () => {
                   </View>
                 </View>
 
-                {/* <Text style={styles.title}>Log in</Text>
-              <Text style={styles.subtitle}>Use your account to continue.</Text> */}
+                <Text style={styles.title}>Log in</Text>
+                <Text style={styles.subtitle}>
+                  Use your account to continue.
+                </Text>
 
                 {!!err && <Text style={styles.errorText}>{err}</Text>}
 
-                {/* <View style={styles.field}>
-                <Text style={styles.label}>Email</Text>
-                <TextInput
-                  ref={emailRef}
-                  placeholder="name@email.com"
-                  placeholderTextColor={COLORS.disabledText}
-                  style={styles.input}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  keyboardType="email-address"
-                  textContentType="emailAddress"
-                  returnKeyType="next"
-                  onSubmitEditing={() => passwordRef.current?.focus()}
-                  value={email}
-                  onChangeText={setEmail}
-                />
-              </View> */}
-
-                {/* <View style={styles.field}>
-                <Text style={styles.label}>Password</Text>
-                <View style={styles.passwordRow}>
+                <View style={styles.field}>
+                  <Text style={styles.label}>Email</Text>
                   <TextInput
-                    ref={passwordRef}
-                    placeholder="Password"
+                    placeholder="name@email.com"
                     placeholderTextColor={COLORS.disabledText}
-                    style={[styles.input, styles.passwordInput]}
-                    secureTextEntry={!showPassword}
-                    textContentType="password"
+                    style={styles.input}
                     autoCapitalize="none"
                     autoCorrect={false}
-                    multiline={false}
-                    returnKeyType="done"
-                    enablesReturnKeyAutomatically
-                    onSubmitEditing={onSubmit}
-                    value={password}
-                    onChangeText={setPassword}
+                    keyboardType="email-address"
+                    textContentType="emailAddress"
+                    returnKeyType="next"
+                    value={email}
+                    onChangeText={setEmail}
                   />
-
-                  <TouchableOpacity
-                    onPress={() => setShowPassword((v) => !v)}
-                    style={styles.showBtn}
-                    accessibilityRole="button"
-                  >
-                    <Text style={styles.showBtnText}>
-                      {showPassword ? "Hide" : "Show"}
-                    </Text>
-                  </TouchableOpacity>
                 </View>
-              </View> */}
+
+                <View style={styles.field}>
+                  <Text style={styles.label}>Password</Text>
+                  <View style={styles.passwordRow}>
+                    <TextInput
+                      placeholder="Password"
+                      placeholderTextColor={COLORS.disabledText}
+                      style={[styles.input, styles.passwordInput]}
+                      secureTextEntry={!showPassword}
+                      textContentType="password"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      multiline={false}
+                      returnKeyType="done"
+                      enablesReturnKeyAutomatically
+                      onSubmitEditing={onSubmit}
+                      value={password}
+                      onChangeText={setPassword}
+                    />
+
+                    <TouchableOpacity
+                      onPress={() => setShowPassword((v) => !v)}
+                      style={styles.showBtn}
+                      accessibilityRole="button"
+                    >
+                      <Text style={styles.showBtnText}>
+                        {showPassword ? "Hide" : "Show"}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
 
                 {/* GOOGLE SIGN-IN */}
                 <View style={{ marginTop: 12 }}>
@@ -397,23 +409,23 @@ export const LoginScreen = () => {
                   </Text>
                 </View>
 
-                {/* <TouchableOpacity
-                style={[
-                  styles.primaryBtn,
-                  !canSubmit && styles.primaryBtnDisabled,
-                ]}
-                disabled={!canSubmit}
-                onPress={onSubmit}
-              >
-                <Text
+                <TouchableOpacity
                   style={[
-                    styles.primaryBtnText,
-                    !canSubmit && styles.primaryBtnTextDisabled,
+                    styles.primaryBtn,
+                    !canSubmit && styles.primaryBtnDisabled,
                   ]}
+                  disabled={!canSubmit}
+                  onPress={onSubmit}
                 >
-                  {loading ? "Signing in..." : "Login"}
-                </Text>
-              </TouchableOpacity> */}
+                  <Text
+                    style={[
+                      styles.primaryBtnText,
+                      !canSubmit && styles.primaryBtnTextDisabled,
+                    ]}
+                  >
+                    {loading ? "Signing in..." : "Login"}
+                  </Text>
+                </TouchableOpacity>
 
                 <View style={styles.guestRow}>
                   <TouchableOpacity

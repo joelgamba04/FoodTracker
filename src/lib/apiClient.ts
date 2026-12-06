@@ -186,10 +186,17 @@ const classifyHttpError = (status: number, body: any): ApiError => {
       });
 
     case 401:
-      return new ApiError("UNAUTHORIZED", "Your session has expired.", {
-        status,
-        body,
-      });
+      return new ApiError(
+        "UNAUTHORIZED",
+        getMessageFromBody(
+          body,
+          "Invalid credentials or unauthorized request.",
+        ),
+        {
+          status,
+          body,
+        },
+      );
 
     case 403:
       return new ApiError(
