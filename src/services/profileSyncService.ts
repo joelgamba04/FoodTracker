@@ -1,45 +1,36 @@
 // src/services/profileSyncService.ts
 
-import { AUTH_USER_KEY, USER_PROFILE_KEY } from "@/constants/storageKeys";
+import { USER_PROFILE_KEY } from "@/constants/storageKeys";
 import { api } from "@/lib/apiClient";
 import { loadJSON } from "@/lib/storage";
 import { UserProfile } from "@/models/models";
+import { type ApiUserProfileResponse } from "@/models/profilemodels";
 import { updateUserProfile } from "@/services/userService";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
-type ApiUserProfileResponse = {
-  success: boolean;
-  data: {
-    first_name: string;
-    middle_name: string;
-    last_name: string;
-    email: string;
-    gender_id: number;
-    age: number;
-    height: string; // "150.00"
-    weight: string; // "70.00"
-  } | null;
-};
 
 const sexToGenderId = (sex: string) => {
   return sex === "Female" ? "2" : "1";
 };
 
-const getCurrentUserId = async (): Promise<number> => {
-  const raw = await AsyncStorage.getItem(AUTH_USER_KEY);
-  if (!raw) throw new Error("Not logged in");
-  const user = JSON.parse(raw);
-  if (!user?.user_id) throw new Error("Missing user_id");
-  return user.user_id;
-};
+const isServerProfileEmpty = (
+  profile: ApiUserProfileResponse["data"],
+): boolean => {
+  if (!profile) return true;
 
-const isServerProfileEmpty = (p: ApiUserProfileResponse["data"]) => {
-  if (!p) return true;
-  const ageOk = Number.isFinite(p.age) && p.age > 0;
-  const gOk = Number.isFinite(p.gender_id) && p.gender_id > 0;
-  const hOk = !!p.height && parseFloat(p.height) > 0;
-  const wOk = !!p.weight && parseFloat(p.weight) > 0;
-  return !(ageOk && gOk && (hOk || wOk));
+  const age = Number(profile.age);
+  const gender = Number(profile.gender_id);
+  const height = Number(profile.height_cm ?? profile.height);
+  const weight = Number(profile.weight_kg ?? profile.weight);
+
+  return !(
+    Number.isFinite(age) &&
+    age > 0 &&
+    Number.isFinite(gender) &&
+    gender > 0 &&
+    Number.isFinite(height) &&
+    height > 0 &&
+    Number.isFinite(weight) &&
+    weight > 0
+  );
 };
 
 /**
@@ -58,10 +49,17 @@ export const syncDraftIfServerEmpty = async (): Promise<{
     method: "GET",
   });
 
-  const empty = !server?.success || isServerProfileEmpty(server.data);
-  if (!empty) {
-    // console.log("Server profile not empty; no sync needed.");
-    return { didPromoteDraft: false, didUpdateServer: false };
+  if (!server?.success) {
+    throw new Error(server?.message || "Unable to verify server profile");
+  }
+
+  // A null profile is the only absence case
+  // we can identify explicitly from this response shape.
+  if (server.data !== null) {
+    return {
+      didPromoteDraft: false,
+      didUpdateServer: false,
+    };
   }
 
   // 2) Server is empty -> try draft
@@ -71,8 +69,7 @@ export const syncDraftIfServerEmpty = async (): Promise<{
     return { didPromoteDraft: false, didUpdateServer: false };
   }
 
-  const userId = await getCurrentUserId();
-  await updateUserProfile(userId, {
+  await updateUserProfile({
     gender_id: sexToGenderId(draft.sex),
     age: String(draft.age ?? ""),
     height_cm: String(draft.height ?? ""),

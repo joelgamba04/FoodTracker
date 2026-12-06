@@ -1,18 +1,39 @@
 // src/models/profilemodels.ts
+
 export type ApiUserProfile = {
-  first_name: string;
+  first_name?: string | null;
   middle_name?: string | null;
-  last_name: string;
-  email: string;
-  gender_id: number;
-  age: number;
-  height: string;
-  weight: string;
+  last_name?: string | null;
+  email?: string | null;
+
+  gender_id?: number | string | null;
+  age?: number | string | null;
+
+  // Support either backend naming convention.
+  height?: number | string | null;
+  weight?: number | string | null;
+  height_cm?: number | string | null;
+  weight_kg?: number | string | null;
 };
 
 export type ApiUserProfileResponse = {
   success: boolean;
-  data: ApiUserProfile;
+  message?: string;
+  data: ApiUserProfile | null;
+};
+
+export type UpdateUserPayload = {
+  gender_id: string;
+  age: string;
+  height_cm: string;
+  weight_kg: string;
+  activity_level: "sedentary" | "light" | "moderate" | "active";
+};
+
+export type ApiUpdateProfileResponse = {
+  success?: boolean;
+  message?: string;
+  data?: unknown;
 };
 
 export type AppProfile = {
@@ -27,18 +48,16 @@ export type AppProfile = {
   activityLevel?: "sedentary" | "light" | "moderate" | "active";
 };
 
-export const apiToAppProfile = (api: ApiUserProfile): AppProfile => {
-  return {
-    firstName: api.first_name ?? "",
-    middleName: api.middle_name ?? "",
-    lastName: api.last_name ?? "",
-    email: api.email ?? "",
-    genderId: String(api.gender_id) as "1" | "2",
-    age: String(api.age ?? ""),
-    heightCm: String(api.height ?? ""),
-    weightKg: String(api.weight ?? ""),
-  };
-};
+export const apiToAppProfile = (api: ApiUserProfile): AppProfile => ({
+  firstName: api.first_name ?? "",
+  middleName: api.middle_name ?? "",
+  lastName: api.last_name ?? "",
+  email: api.email ?? "",
+  genderId: String(api.gender_id) === "2" ? "2" : "1", // Default to "1" (Male) if not specified
+  age: String(api.age ?? ""),
+  heightCm: String(api.height_cm ?? api.height ?? ""),
+  weightKg: String(api.weight_kg ?? api.weight ?? ""),
+});
 
 export const appToUpdatePayload = (profile: AppProfile) => {
   return {

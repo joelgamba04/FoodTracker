@@ -29,7 +29,14 @@ const PostLoginSync = () => {
       try {
         console.log("[PROFILE SYNC] Fetching backend profile");
 
-        await refreshProfile();
+        const refreshed = await refreshProfile();
+
+        console.log(
+          "[PROFILE SYNC]",
+          refreshed
+            ? "Server profile loaded successfully"
+            : "Server refresh unavailable; retaining local profile",
+        );
 
         if (active) {
           console.log("[PROFILE SYNC] Refresh completed");
