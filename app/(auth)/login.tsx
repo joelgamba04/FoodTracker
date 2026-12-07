@@ -17,7 +17,7 @@ import { signInWithGoogle } from "@/services/auth/googleAuth";
 import { COLORS } from "@/theme/color";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Dimensions,
   Image,
@@ -80,9 +80,6 @@ export const LoginScreen = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const emailRef = useRef<TextInput>(null);
-  const passwordRef = useRef<TextInput>(null);
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -120,18 +117,6 @@ export const LoginScreen = () => {
       console.error("Login failed:", e);
 
       if (isApiError(e)) {
-        console.log("[EMAIL LOGIN] Request failed:", {
-          kind: e.kind,
-          status: e.status,
-          message: e.message,
-          backendMessage:
-            typeof e.body === "object" &&
-            e.body !== null &&
-            typeof e.body.message === "string"
-              ? e.body.message
-              : undefined,
-        });
-
         switch (e.kind) {
           case "NETWORK":
             setErr(
@@ -187,7 +172,7 @@ export const LoginScreen = () => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     (async () => {
       const saved = await AsyncStorage.getItem(PRIVACY_POLICY_ACCEPTED_KEY);
       setPrivacyAccepted(saved === "true");
@@ -219,18 +204,13 @@ export const LoginScreen = () => {
         return;
       }
 
-      // console.log("Google Sign-In result:", result);
       const idToken = result.idToken;
 
       if (!idToken) {
         throw new Error("Google ID token was not returned.");
       }
 
-      const BEResult = await loginWithGoogle(idToken);
-      // console.log(
-      //   "login.handleGoogleLogin: Backend login with Google result:",
-      //   BEResult,
-      // );
+      await loginWithGoogle(idToken);
     } catch (error) {
       console.error("login.handleGoogleLogin: Google Sign-In error:", error);
 
@@ -251,7 +231,7 @@ export const LoginScreen = () => {
       authMode === AUTHENTICATED_AUTH_MODE || authMode === GUEST_AUTH_MODE;
 
     if (hasAppAccess) {
-      console.log("[LOGIN] Authenticated, navigating to Dashboard");
+      console.log("[LOGIN] App access confirmed, navigating to Dashboard");
 
       router.replace("/(tabs)/DashboardPage");
     }
@@ -295,168 +275,187 @@ export const LoginScreen = () => {
                 </View>
               </View>
 
-              {/* FORM CARD */}
-              <View style={[styles.card, { width: CARD_MAX_WIDTH }]}>
-                <View style={styles.logoRow}>
-                  <View style={styles.logoHalo}>
-                    <Image
-                      source={require("../../assets/images/FixedSquareNoBg.png")}
-                      style={styles.logo}
-                      resizeMode="contain"
-                    />
-                  </View>
-
-                  <View style={styles.brandText}>
-                    <Text style={styles.appName}>Taguig NutriApp</Text>
-                    <Text style={styles.appSub}>City Government of Taguig</Text>
-                  </View>
-                </View>
-
-                <Text style={styles.title}>Log in</Text>
-                <Text style={styles.subtitle}>
-                  Use your account to continue.
+              {/* LOGIN CARD */}
+              <View style={styles.loginCard}>
+                <Text style={styles.loginHeading}>Welcome back</Text>
+                <Text style={styles.loginDescription}>
+                  Sign in to continue your health journey.
                 </Text>
 
-                {!!err && <Text style={styles.errorText}>{err}</Text>}
+                {err ? (
+                  <View style={styles.loginErrorBox}>
+                    <Ionicons
+                      name="alert-circle-outline"
+                      size={19}
+                      color={COLORS.dangerRed}
+                    />
+                    <Text style={styles.loginErrorText}>{err}</Text>
+                  </View>
+                ) : null}
 
-                <View style={styles.field}>
-                  <Text style={styles.label}>Email</Text>
-                  <TextInput
-                    placeholder="name@email.com"
-                    placeholderTextColor={COLORS.disabledText}
-                    style={styles.input}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    keyboardType="email-address"
-                    textContentType="emailAddress"
-                    returnKeyType="next"
-                    value={email}
-                    onChangeText={setEmail}
-                  />
-                </View>
+                {/* EMAIL */}
+                <View style={styles.loginField}>
+                  <Text style={styles.loginLabel}>Email address</Text>
 
-                <View style={styles.field}>
-                  <Text style={styles.label}>Password</Text>
-                  <View style={styles.passwordRow}>
+                  <View style={styles.loginInputRow}>
+                    <Ionicons
+                      name="mail-outline"
+                      size={20}
+                      color={COLORS.textMuted}
+                    />
+
                     <TextInput
-                      placeholder="Password"
-                      placeholderTextColor={COLORS.disabledText}
-                      style={[styles.input, styles.passwordInput]}
-                      secureTextEntry={!showPassword}
-                      textContentType="password"
+                      placeholder="Enter your email address"
+                      placeholderTextColor={COLORS.textMuted}
+                      style={styles.loginInput}
+                      value={email}
+                      onChangeText={setEmail}
                       autoCapitalize="none"
                       autoCorrect={false}
-                      multiline={false}
-                      returnKeyType="done"
-                      enablesReturnKeyAutomatically
-                      onSubmitEditing={onSubmit}
+                      keyboardType="email-address"
+                      autoComplete="email"
+                      textContentType="emailAddress"
+                      returnKeyType="next"
+                      editable={!loading}
+                    />
+                  </View>
+                </View>
+
+                {/* PASSWORD */}
+                <View style={styles.loginField}>
+                  <Text style={styles.loginLabel}>Password</Text>
+
+                  <View style={styles.loginInputRow}>
+                    <Ionicons
+                      name="lock-closed-outline"
+                      size={20}
+                      color={COLORS.textMuted}
+                    />
+
+                    <TextInput
+                      placeholder="Enter your password"
+                      placeholderTextColor={COLORS.textMuted}
+                      style={styles.loginInput}
                       value={password}
                       onChangeText={setPassword}
+                      secureTextEntry={!showPassword}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      textContentType="password"
+                      autoComplete="password"
+                      returnKeyType="done"
+                      onSubmitEditing={onSubmit}
+                      editable={!loading}
                     />
 
                     <TouchableOpacity
-                      onPress={() => setShowPassword((v) => !v)}
-                      style={styles.showBtn}
+                      onPress={() => setShowPassword((prev) => !prev)}
                       accessibilityRole="button"
+                      accessibilityLabel={
+                        showPassword ? "Hide password" : "Show password"
+                      }
                     >
-                      <Text style={styles.showBtnText}>
-                        {showPassword ? "Hide" : "Show"}
-                      </Text>
+                      <Ionicons
+                        name={showPassword ? "eye-off-outline" : "eye-outline"}
+                        size={20}
+                        color={COLORS.textMuted}
+                      />
                     </TouchableOpacity>
                   </View>
                 </View>
 
-                {/* GOOGLE SIGN-IN */}
-                <View style={{ marginTop: 12 }}>
+                {/* PRIVACY POLICY */}
+                <View style={styles.loginPrivacyRow}>
                   <TouchableOpacity
-                    onPress={handleGoogleLogin}
-                    disabled={loading}
                     style={[
-                      styles.googleBtn,
-                      loading && styles.primaryBtnDisabled,
+                      styles.loginCheckbox,
+                      privacyAccepted && styles.loginCheckboxActive,
                     ]}
-                  >
-                    <Text style={styles.googleBtnText}>
-                      {loading ? "Signing in..." : "Sign in with Google"}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-
-                {/* PRIVACY POLICY & SUBMIT */}
-                <View style={styles.privacyRow}>
-                  <TouchableOpacity
                     onPress={togglePrivacyAccepted}
-                    style={styles.checkbox}
                     accessibilityRole="checkbox"
-                    accessibilityState={{ checked: privacyAccepted }}
+                    accessibilityState={{
+                      checked: privacyAccepted,
+                    }}
                   >
-                    <Text style={styles.checkboxMark}>
-                      {privacyAccepted ? "✓" : ""}
-                    </Text>
+                    {privacyAccepted && (
+                      <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                    )}
                   </TouchableOpacity>
 
-                  <Text style={styles.privacyText}>
+                  <Text style={styles.loginPrivacyText}>
                     I agree to the{" "}
                     <Text
-                      style={styles.privacyLink}
-                      onPress={() => {
-                        // console.log("Opening privacy modal");
-                        setPrivacyVisible(true);
-                      }}
+                      style={styles.loginPrivacyLink}
+                      onPress={() => setPrivacyVisible(true)}
                     >
                       Privacy Policy
                     </Text>
                   </Text>
                 </View>
 
+                {/* EMAIL LOGIN */}
                 <TouchableOpacity
                   style={[
-                    styles.primaryBtn,
-                    !canSubmit && styles.primaryBtnDisabled,
+                    styles.loginPrimaryBtn,
+                    !canSubmit && styles.loginButtonDisabled,
                   ]}
-                  disabled={!canSubmit}
                   onPress={onSubmit}
+                  disabled={!canSubmit}
+                  accessibilityRole="button"
                 >
-                  <Text
-                    style={[
-                      styles.primaryBtnText,
-                      !canSubmit && styles.primaryBtnTextDisabled,
-                    ]}
-                  >
-                    {loading ? "Signing in..." : "Login"}
+                  <Text style={styles.loginPrimaryText}>
+                    {loading ? "Signing in..." : "Sign in"}
+                  </Text>
+
+                  {!loading && (
+                    <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                  )}
+                </TouchableOpacity>
+
+                {/* DIVIDER */}
+                <View style={styles.loginDividerRow}>
+                  <View style={styles.loginDivider} />
+                  <Text style={styles.loginDividerText}>or continue with</Text>
+                  <View style={styles.loginDivider} />
+                </View>
+
+                {/* GOOGLE LOGIN */}
+                <TouchableOpacity
+                  style={styles.loginGoogleBtn}
+                  onPress={handleGoogleLogin}
+                  disabled={loading}
+                  accessibilityRole="button"
+                >
+                  <Ionicons name="logo-google" size={21} color="#4285F4" />
+
+                  <Text style={styles.loginGoogleText}>
+                    Sign in with Google
                   </Text>
                 </TouchableOpacity>
 
-                <View style={styles.guestRow}>
+                {/* GUEST LOGIN */}
+                <View style={styles.loginGuestRow}>
                   <TouchableOpacity
+                    style={styles.loginGuestButton}
                     onPress={onGuest}
-                    style={[
-                      styles.guestBtn,
-                      loading && styles.primaryBtnDisabled,
-                    ]}
                     disabled={loading}
                     accessibilityRole="button"
                   >
-                    <Text style={styles.guestText}>Continue as Guest</Text>
+                    <Text style={styles.loginGuestText}>Continue as Guest</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     onPress={() => setGuestInfoVisible(true)}
-                    style={styles.guestInfoButton}
                     accessibilityRole="button"
                     accessibilityLabel="Learn about guest access"
                   >
                     <Ionicons
                       name="information-circle-outline"
-                      size={24}
+                      size={21}
                       color={COLORS.textMuted}
                     />
                   </TouchableOpacity>
                 </View>
-
-                <Text style={styles.legal}>
-                  By continuing, you agree to the app’s terms and disclaimers.
-                </Text>
               </View>
 
               {/* FOOTER */}
@@ -490,11 +489,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.whiteBGTransparent,
   },
 
-  bgImage: {
-    width: "100%",
-    height: "100%",
-  },
-
   flex: { flex: 1 },
   safe: { flex: 1, backgroundColor: COLORS.whiteBGTransparent },
 
@@ -518,224 +512,197 @@ const styles = StyleSheet.create({
     height: Math.min(width * 0.7, 280),
   },
 
-  card: {
-    alignSelf: "center",
-    backgroundColor: COLORS.whiteBGTransparent,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: 16,
-    shadowColor: COLORS.shadow,
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 4,
-    marginTop: 14,
-  },
-
-  logoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    justifyContent: "center",
-  },
-  logoHalo: {
-    width: 58,
-    height: 58,
-    borderRadius: 999,
-    backgroundColor: COLORS.surfaceMuted,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  logo: { width: 42, height: 42 },
-  brandText: { alignItems: "flex-start" },
-  appName: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textPrimary,
-    letterSpacing: 0.2,
-  },
-  appSub: {
-    marginTop: 2,
-    fontSize: 12,
-    fontWeight: "600",
-    color: COLORS.textMuted,
-  },
-
-  title: {
-    marginTop: 12,
-    fontSize: 18,
-    fontWeight: "900",
-    color: COLORS.textPrimary,
-  },
-  subtitle: {
-    marginTop: 6,
-    marginBottom: 14,
-    fontSize: 13,
-    color: COLORS.textMuted,
-  },
-
-  errorText: {
-    color: COLORS.dangerRed,
-    fontWeight: "700",
-    marginBottom: 10,
-  },
-
-  field: { marginBottom: 12 },
-  label: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: COLORS.textMuted,
-    marginBottom: 6,
-  },
-  input: {
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: Platform.OS === "ios" ? 12 : 10,
-    fontSize: 14,
-    color: COLORS.textPrimary,
-  },
-
-  passwordRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  passwordInput: { flex: 1 },
-
-  googleBtn: {
-    marginTop: 6,
-    borderRadius: 16,
-    paddingVertical: 14,
-    backgroundColor: COLORS.googleBtnBg,
-    alignItems: "center",
-  },
-  googleBtnText: {
-    color: COLORS.textInverse,
-    fontWeight: "900",
-    fontSize: 14,
-    letterSpacing: 0.3,
-  },
-
-  showBtn: {
-    height: 44,
-    paddingHorizontal: 14,
-    borderRadius: 14,
-    backgroundColor: COLORS.surfaceMuted,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  showBtnText: { fontSize: 12, fontWeight: "900", color: COLORS.textPrimary },
-
-  primaryBtn: {
-    marginTop: 6,
-    borderRadius: 16,
-    paddingVertical: 14,
-    backgroundColor: COLORS.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryBtnDisabled: { backgroundColor: COLORS.disabledBg },
-  primaryBtnText: {
-    color: COLORS.textInverse,
-    fontWeight: "900",
-    fontSize: 14,
-    letterSpacing: 0.3,
-  },
-  primaryBtnTextDisabled: { color: COLORS.disabledText },
-
-  guestRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 14,
-  },
-
-  guestBtn: {
-    flex: 1,
-
-    minHeight: 50,
-
-    paddingVertical: 14,
-
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-
-    backgroundColor: COLORS.surfaceMuted,
-
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  guestInfoButton: {
-    width: 36,
-    height: 36,
-
-    marginLeft: 10,
-
-    alignItems: "center",
-    justifyContent: "center",
-
-    borderRadius: 18,
-  },
-
-  guestInfoText: {
-    fontSize: 18,
-    color: COLORS.textPrimary,
-  },
-  guestText: {
-    textAlign: "center",
-    fontWeight: "700",
-    color: COLORS.textPrimary,
-  },
-
-  legal: {
-    marginTop: 12,
-    fontSize: 11,
-    lineHeight: 16,
-    color: COLORS.textMuted,
-  },
-  privacyRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginTop: 4,
-    marginBottom: 12,
-    gap: 10,
-  },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 1,
-  },
-  checkboxMark: {
-    color: COLORS.primary,
-    fontWeight: "900",
-    fontSize: 14,
-  },
-  privacyText: {
-    flex: 1,
-    fontSize: 12,
-    lineHeight: 18,
-    color: COLORS.textMuted,
-  },
-  privacyLink: {
-    color: COLORS.primary,
-    fontWeight: "800",
-  },
   footer: {
     textAlign: "center",
     fontSize: 11,
     color: COLORS.textMuted,
     paddingTop: 10,
+  },
+
+  loginCard: {
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
+    backgroundColor: COLORS.surface,
+    borderRadius: 24,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    shadowColor: "#000",
+    shadowOpacity: 0.07,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 18,
+    elevation: 3,
+  },
+
+  loginHeading: {
+    fontSize: 24,
+    fontWeight: "800",
+    color: COLORS.textPrimary,
+  },
+
+  loginDescription: {
+    marginTop: 6,
+    marginBottom: 24,
+    fontSize: 13,
+    lineHeight: 20,
+    color: COLORS.textMuted,
+  },
+
+  loginField: {
+    marginBottom: 18,
+  },
+
+  loginLabel: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: COLORS.textPrimary,
+    marginBottom: 8,
+  },
+
+  loginInputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 52,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surfaceMuted,
+    paddingHorizontal: 14,
+    gap: 10,
+  },
+
+  loginInput: {
+    flex: 1,
+    minWidth: 0,
+    color: COLORS.textPrimary,
+    fontSize: 14,
+    paddingVertical: 12,
+  },
+
+  loginPrivacyRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 20,
+  },
+
+  loginCheckbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  loginCheckboxActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+
+  loginPrivacyText: {
+    flex: 1,
+    fontSize: 12,
+    color: COLORS.textMuted,
+  },
+
+  loginPrivacyLink: {
+    color: COLORS.primary,
+    fontWeight: "700",
+  },
+
+  loginPrimaryBtn: {
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: COLORS.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+
+  loginButtonDisabled: {
+    opacity: 0.5,
+  },
+
+  loginPrimaryText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "800",
+  },
+
+  loginDividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 22,
+    gap: 12,
+  },
+
+  loginDivider: {
+    height: 1,
+    flex: 1,
+    backgroundColor: COLORS.border,
+  },
+
+  loginDividerText: {
+    fontSize: 12,
+    color: COLORS.textMuted,
+  },
+
+  loginGoogleBtn: {
+    height: 52,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+  },
+
+  loginGoogleText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: COLORS.textPrimary,
+  },
+
+  loginGuestRow: {
+    marginTop: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+
+  loginGuestButton: {
+    paddingVertical: 8,
+  },
+
+  loginGuestText: {
+    fontSize: 14,
+    color: COLORS.primary,
+    fontWeight: "700",
+  },
+
+  loginErrorBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: 12,
+    backgroundColor: "#FFF1F2",
+    borderRadius: 12,
+    marginTop: 12,
+    marginBottom: 16,
+  },
+
+  loginErrorText: {
+    flex: 1,
+    color: COLORS.dangerRed,
+    fontSize: 12,
+    lineHeight: 18,
   },
 });
 
