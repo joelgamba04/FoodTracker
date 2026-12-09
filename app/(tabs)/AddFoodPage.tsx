@@ -177,7 +177,7 @@ export const AddFoodPage = () => {
 
       router.back();
     } catch (error) {
-      console.error("Error logging food entry:", {
+      console.warn("Error logging food entry:", {
         name: (error as any)?.name,
         message: (error as any)?.message,
         kind: isApiError(error) ? error.kind : undefined,
@@ -224,7 +224,7 @@ export const AddFoodPage = () => {
     } catch (err: unknown) {
       if (seq !== searchSequence.current) return;
 
-      console.error("Search failed:", {
+      console.warn("Search failed:", {
         name: (err as any)?.name,
         message: (err as any)?.message,
         kind: isApiError(err) ? err.kind : undefined,

@@ -74,12 +74,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (!active || handling) return;
 
       handling = true;
-      console.error("AUTH FATAL:", reason);
+      console.warn("AUTH FATAL:", reason);
 
       try {
         await clearLocalAuth();
       } catch (error) {
-        console.error("Failed to clear authentication storage:", error);
+        console.warn("Failed to clear authentication storage:", error);
       } finally {
         if (active) {
           setAuthState({
@@ -154,7 +154,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           });
         }
       } catch (error) {
-        console.error("[AUTH] Session restoration failed:", error);
+        console.warn("[AUTH] Session restoration failed:", error);
       } finally {
         console.log("[AUTH] Session restoration finished");
 

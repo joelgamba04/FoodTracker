@@ -40,7 +40,7 @@ export const loadJSON = async <T>(key: string, revive?: (v: T) => T) => {
     const parsed = JSON.parse(s) as T;
     return revive ? revive(parsed) : parsed;
   } catch (e) {
-    console.error("loadJSON error", e);
+    console.warn("loadJSON error", e);
     return null;
   }
 };
@@ -48,6 +48,6 @@ export const saveJSON = async (key: string, value: unknown) => {
   try {
     await storage.setItem(key, JSON.stringify(value));
   } catch (e) {
-    console.error("saveJSON error", e);
+    console.warn("saveJSON error", e);
   }
 };

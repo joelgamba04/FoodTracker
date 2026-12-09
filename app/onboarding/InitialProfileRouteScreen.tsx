@@ -50,7 +50,7 @@ const InitialProfileRoute = () => {
           navigateNext();
         }
       } catch (error) {
-        console.error("Failed to check initial profile:", error);
+        console.warn("Failed to check initial profile:", error);
       } finally {
         if (active) {
           setChecking(false);

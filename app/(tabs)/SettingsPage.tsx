@@ -247,7 +247,7 @@ export const SettingsPage = () => {
         serverSynced: authMode !== AUTHENTICATED_AUTH_MODE ? null : true,
       };
     } catch (e: unknown) {
-      console.error("Error updating profile:", e);
+      console.warn("Error updating profile:", e);
 
       if (!localSaved) {
         setError(
@@ -363,7 +363,7 @@ export const SettingsPage = () => {
               params: { force: "1" },
             });
           } catch (error) {
-            console.error("[SETTINGS] Logout failed:", error);
+            console.warn("[SETTINGS] Logout failed:", error);
 
             Alert.alert(
               "Logout failed",

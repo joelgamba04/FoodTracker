@@ -1,18 +1,18 @@
 import { WaterEntry } from "@/models/waterModels";
 import { initDb } from "@/shared/storage/db";
 import React, {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useState,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
 } from "react";
 
 import {
-    clearAllWaterEntries,
-    deleteWaterEntry,
-    getAllWaterEntries,
-    insertWaterEntry,
+  clearAllWaterEntries,
+  deleteWaterEntry,
+  getAllWaterEntries,
+  insertWaterEntry,
 } from "@/shared/storage/waterRepo";
 
 interface hydrationContextType {
@@ -48,7 +48,7 @@ export const HydrationProvider: React.FC<{ children: React.ReactNode }> = ({
         const rows = await getAllWaterEntries();
         setEntries(rows);
       } catch (e) {
-        console.error("Failed to init/load water entries:", e);
+        console.warn("Failed to init/load water entries:", e);
       } finally {
         setIsLoading(false);
       }
@@ -71,7 +71,7 @@ export const HydrationProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       await insertWaterEntry(entry);
     } catch (e) {
-      console.error("SQLite insertWaterEntry failed:", e);
+      console.warn("SQLite insertWaterEntry failed:", e);
     }
   }, []);
 
@@ -81,7 +81,7 @@ export const HydrationProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       await deleteWaterEntry(id);
     } catch (e) {
-      console.error("SQLite deleteWaterEntry failed:", e);
+      console.warn("SQLite deleteWaterEntry failed:", e);
     }
   }, []);
 
@@ -90,7 +90,7 @@ export const HydrationProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       await clearAllWaterEntries();
     } catch (e) {
-      console.error("SQLite clearAllWaterEntries failed:", e);
+      console.warn("SQLite clearAllWaterEntries failed:", e);
     }
   }, []);
 

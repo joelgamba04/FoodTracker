@@ -16,7 +16,7 @@ export class AppErrorBoundary extends React.Component<
     };
   }
   componentDidCatch(err: any) {
-    console.error("AppErrorBoundary:", err);
+    console.warn("AppErrorBoundary:", err);
   }
   render() {
     if (!this.state.hasError) return this.props.children;

@@ -70,7 +70,7 @@ export const clearTokens = async (): Promise<void> => {
     ]);
   } catch {
     authFatal("storage_error");
-    console.error("Failed to clear access and or refresh token");
+    console.warn("Failed to clear access and or refresh token");
   }
 };
 
@@ -84,7 +84,7 @@ export const saveTokens = async (
     await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken);
   } catch (error) {
     // Prevent using a partially saved session.
-    console.error(
+    console.warn(
       "tokenService.saveTokens(): Failed to save tokens, clearing any saved tokens.",
       error,
     );

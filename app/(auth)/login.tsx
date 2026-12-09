@@ -114,7 +114,7 @@ export const LoginScreen = () => {
     try {
       await login(email.trim(), password);
     } catch (e: unknown) {
-      console.error("Login failed:", e);
+      console.warn("Login failed:", e);
 
       if (isApiError(e)) {
         switch (e.kind) {
@@ -167,7 +167,7 @@ export const LoginScreen = () => {
     try {
       await loginAsGuest();
     } catch (e: unknown) {
-      console.error("Guest login failed:", e);
+      console.warn("Guest login failed:", e);
       setErr("Unable to continue as guest right now. Please try again.");
     }
   };
@@ -212,7 +212,7 @@ export const LoginScreen = () => {
 
       await loginWithGoogle(idToken);
     } catch (error) {
-      console.error("login.handleGoogleLogin: Google Sign-In error:", error);
+      console.warn("login.handleGoogleLogin: Google Sign-In error:", error);
 
       setErr(
         error instanceof Error

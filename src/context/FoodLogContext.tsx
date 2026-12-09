@@ -46,7 +46,7 @@ export const FoodLogProvider: React.FC<{ children: React.ReactNode }> = ({
         const rows = await listAllFoodLogs();
         setLog(rows);
       } catch (e) {
-        console.error("Failed to init/load food logs from SQLite:", e);
+        console.warn("Failed to init/load food logs from SQLite:", e);
       } finally {
         setIsLoading(false);
       }
@@ -58,7 +58,7 @@ export const FoodLogProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       await insertFoodLog(entry);
     } catch (e) {
-      console.error("SQLite addEntryFoodLog failed:", e);
+      console.warn("SQLite addEntryFoodLog failed:", e);
     }
   }, []);
 
@@ -67,7 +67,7 @@ export const FoodLogProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       await deleteFoodLog(entryId);
     } catch (e) {
-      console.error("SQLite removeEntryFoodLog failed:", e);
+      console.warn("SQLite removeEntryFoodLog failed:", e);
     }
   }, []);
 
@@ -84,7 +84,7 @@ export const FoodLogProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         await updateFoodLogQuantity(entryId, newQuantity);
       } catch (e) {
-        console.error("SQLite updateEntryFoodLogQuantity failed:", e);
+        console.warn("SQLite updateEntryFoodLogQuantity failed:", e);
       }
     },
     [removeEntry],
@@ -99,7 +99,7 @@ export const FoodLogProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         await patchFoodLog(localId, partial);
       } catch (e) {
-        console.error("SQLite patchEntryFoodLog failed:", e);
+        console.warn("SQLite patchEntryFoodLog failed:", e);
       }
     },
     [],
@@ -110,7 +110,7 @@ export const FoodLogProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       await clearAllFoodLogs();
     } catch (e) {
-      console.error("SQLite clearAllFoodLogs failed:", e);
+      console.warn("SQLite clearAllFoodLogs failed:", e);
     }
   }, []);
 

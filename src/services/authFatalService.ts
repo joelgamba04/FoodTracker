@@ -24,7 +24,7 @@ export const setAuthFatalHandler = (fn: AuthFatalHandler) => {
  * This will force logout.
  */
 export const authFatal = (reason: AuthFatalReason): never => {
-  console.error("AUTH FATAL:", reason);
+  console.warn("AUTH FATAL:", reason);
 
   if (handler) {
     void handler?.(reason); // fire-and-forget (but supports async)

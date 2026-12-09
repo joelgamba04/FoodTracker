@@ -136,7 +136,7 @@ export const logout = async () => {
   } catch (error) {
     // Backend logout is best-effort.
     // Local logout must still proceed.
-    console.error("Logout API failed:", error);
+    console.warn("Logout API failed:", error);
   } finally {
     await clearTokens();
 

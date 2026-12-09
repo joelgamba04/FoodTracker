@@ -37,7 +37,7 @@ export const ViewFoodDetail = async (
     });
     return normalizeFoodDetail(res);
   } catch (error) {
-    console.error("Error fetching food details:", {
+    console.warn("Error fetching food details:", {
       name: (error as any)?.name,
       message: (error as any)?.message,
       kind: isApiError(error) ? error.kind : undefined,
@@ -73,7 +73,7 @@ export const searchFoods = async (query: string): Promise<FoodSearchResult> => {
     });
     return normalizeSearchResult(res);
   } catch (error) {
-    console.error("Error searching foods:", {
+    console.warn("Error searching foods:", {
       name: (error as any)?.name,
       message: (error as any)?.message,
       kind: isApiError(error) ? error.kind : undefined,
@@ -112,7 +112,7 @@ export const SearchFoodsByCategory = async (
     );
     return normalizeSearchResult(res);
   } catch (error) {
-    console.error("Error searching foods by category:", {
+    console.warn("Error searching foods by category:", {
       name: (error as any)?.name,
       message: (error as any)?.message,
       kind: isApiError(error) ? error.kind : undefined,
